@@ -1,27 +1,28 @@
 /*
  * Lista de cuadros de la galería, en el orden en que cuelgan de la pared.
  *
- * Para colgar un código nuevo en uno de los lienzos vacíos:
+ * Para colgar un código nuevo en uno de los marcos vacíos:
  *   1. Crea la carpeta obras/<id>/ con su obra.js (usa la de nochebuenas
  *      como ejemplo: debe registrar window.GALERIA_OBRAS.<id>).
- *   2. Aquí, agrega al lienzo vacío: id, titulo, ficha y archivos.
+ *   2. Aquí, agrega al marco vacío: id, titulo, ficha y archivos.
+ *      titulo y ficha se leen en la página: van en inglés.
  *
  * ancho y alto son las medidas del dibujo en píxeles.
- * marco puede ser: dorado, nogal, negro, bronce o claro.
+ * marco puede ser: dorado, encino, negro, nogal, plata o blanco.
  */
 window.OBRAS = [
   {
     id: "nochebuenas",
-    titulo: "Nochebuenas",
-    ficha: "Python y turtle, 2026",
+    titulo: "Poinsettias",
+    ficha: "Python + turtle, Dec 2026",
     ancho: 1000,
     alto: 1315,
     marco: "dorado",
     archivos: ["obras/nochebuenas/datos.js", "obras/nochebuenas/obra.js"],
   },
-  { ancho: 1000, alto: 1000, marco: "nogal" },
+  { ancho: 1000, alto: 1000, marco: "encino" },
   { ancho: 1000, alto: 1290, marco: "negro" },
-  { ancho: 1200, alto: 950, marco: "bronce" },
-  { ancho: 1000, alto: 1250, marco: "claro" },
-  { ancho: 1000, alto: 1000, marco: "dorado" },
+  { ancho: 1200, alto: 950, marco: "blanco" },
+  { ancho: 1000, alto: 1250, marco: "nogal" },
+  { ancho: 1000, alto: 1000, marco: "plata" },
 ];

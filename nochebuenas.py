@@ -32,7 +32,7 @@ class Lienzo:
 
     def __init__(self, ancho, alto):
         self.pantalla = turtle.Screen()
-        self.pantalla.title("Nochebuenas")
+        self.pantalla.title("Poinsettias")
         self.pantalla.bgcolor("black")
         # La ventana más grande que quepa en el monitor sin deformar el dibujo
         monitor = self.pantalla.getcanvas()

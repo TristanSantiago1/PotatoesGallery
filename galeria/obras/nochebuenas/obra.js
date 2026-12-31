@@ -92,6 +92,8 @@
     }
 
     return {
+      duracion: finMensaje,
+
       /** Lo que se ve colgado antes de reproducir: un boceto apenas marcado. */
       portada() {
         limpiar();

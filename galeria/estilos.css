@@ -1,27 +1,26 @@
 :root {
-  --noche: #0b1020;
-  --muro: #21493f;
-  --muro-hondo: #16332c;
-  --marfil: #f1e8d4;
-  --laton: #d9a84e;
-  --rojo: #a81f30;
-  --letra: "Marcellus", "Palatino Linotype", Palatino, Georgia, serif;
+  --tinta: #2d2438;
+  --papel: #f6f0e2;
+  --acento: #a83a2c;
+  --apagado: #10140f;
+  --letra: "Shantell Sans", "Segoe Print", "Chalkboard SE", "Comic Neue", cursive;
 }
 
 * { box-sizing: border-box; margin: 0; }
 
-html, body { height: 100%; overflow: hidden; background: var(--noche); }
+html, body { height: 100%; overflow: hidden; background: #6d6559; }
 
 body {
-  color: var(--marfil);
+  color: var(--tinta);
   font-family: var(--letra);
+  font-variation-settings: "BNCE" 18, "INFM" 70, "SPAC" 0;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
 
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button { font: inherit; font-variation-settings: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-:focus-visible { outline: 3px solid var(--laton); outline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
 
 .solo-lector {
   position: absolute; width: 1px; height: 1px;
@@ -36,6 +35,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   touch-action: none;
   user-select: none; -webkit-user-select: none;
 }
+[data-estado="paseo"] .escena, [data-estado="cerca"] .escena { background: var(--apagado); }
 
 .mundo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
 .mundo, .grupo { transform-style: preserve-3d; }
@@ -45,204 +45,194 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* will-change evita que el navegador repinte cada pieza al mover la cámara */
 .mundo, .pieza { will-change: transform; }
 .pieza { position: absolute; transform: var(--lugar); }
-.pieza > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pieza svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pieza text { font-family: var(--letra); }
+.foto, .pieza img { pointer-events: none; }
+
+/* La calle aparece cuando ya cargó completa */
+.escena { opacity: 0; transition: opacity .35s; }
+.lista .escena { opacity: 1; }
 
 .oculto { display: none; }
 
 /* ---------- Afuera ---------- */
 
-.fachada, .luz-calle { pointer-events: none; }
-.noche { background: var(--noche); }
+.canto { background: linear-gradient(90deg, #a8977c, #cbb99a); }
+.canto.sombreado { background: linear-gradient(90deg, #4b4336, #6d6250); }
+.sombra { background: radial-gradient(closest-side, rgba(18, 14, 8, .72), rgba(18, 14, 8, .4) 45%, transparent); }
 
-.calle {
-  background:
-    radial-gradient(ellipse 34% 60% at 50% 0, rgba(255, 196, 110, .34), transparent 100%),
-    linear-gradient(rgba(11, 16, 32, .1), var(--noche) 92%),
-    repeating-linear-gradient(90deg, #0d1223 0 2px, transparent 2px 120px),
-    repeating-linear-gradient(#0d1223 0 2px, transparent 2px 120px),
-    #262d45;
-  -webkit-mask: radial-gradient(ellipse 50% 100% at 50% 0, #000 40%, transparent);
-  mask: radial-gradient(ellipse 50% 100% at 50% 0, #000 40%, transparent);
-}
+.recado { font-weight: 500; font-variation-settings: "BNCE" 25, "INFM" 100, "SPAC" 0; }
 
-.luz-calle {
-  background: linear-gradient(rgba(255, 214, 140, .75), rgba(255, 190, 100, 0));
-  clip-path: polygon(34% 0, 66% 0, 100% 100%, 0 100%);
-  opacity: 0; transition: opacity 1.4s .2s;
-}
-.abierta .luz-calle { opacity: 1; }
-
-.escalon { background: linear-gradient(#cfc6b4, #8f897f); box-shadow: 0 6px 0 #5b5751; }
-
-.hoja { transition: transform 1.9s cubic-bezier(.45, .05, .25, 1); }
-.hoja.izquierda { transform-origin: 0 50%; }
-.hoja.derecha { transform-origin: 100% 50%; }
-.abierta .hoja.izquierda { transform: var(--lugar) rotateY(102deg); }
-.abierta .hoja.derecha { transform: var(--lugar) rotateY(-102deg); }
-
-.tocar-puerta:focus-visible { outline-offset: -8px; }
+.puerta > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.puerta { transform-origin: 0 50%; transition: transform 1.7s cubic-bezier(.4, 0, .25, 1); }
+.abierta .puerta { transform: var(--lugar) rotateY(104deg); }
+.afuera:has(.tocar-puerta:hover):not(.abierta) .puerta { transform: var(--lugar) rotateY(9deg); transition-duration: .5s; }
+.tocar-puerta:focus-visible { outline-offset: -10px; }
 
 /* ---------- Sala ---------- */
 
-.muro {
-  background:
-    linear-gradient(#f6eedd 0 6px, #d6cab0 6px 12px, #efe5cf 12px 30px, #b9ac91 30px 36px, #e4d9c1 36px 42px, transparent 42px),
-    linear-gradient(transparent 42px, rgba(0, 0, 0, .38) 42px, transparent 120px),
-    linear-gradient(transparent 784px, #7f6431 784px 786px, #2f6153 786px 794px, #0f2621 794px 800px, transparent 800px),
-    linear-gradient(transparent 852px, #0c1f1b 852px 855px, #1d4138 855px 100%),
-    var(--zocalo) 0 800px / 180px 52px repeat-x,
-    linear-gradient(transparent 800px, var(--muro-hondo) 800px),
-    var(--tapiz) 0 42px / 90px 120px,
-    var(--muro);
-}
-.muro.lateral { filter: brightness(.72); }
+/* Las orillas repiten la misma textura del tramo de junto */
+.muro.izq, .muro.der { background: url("texturas/muro.webp") 0 0 / 900px 880px; }
+.duela { background: url("texturas/duela.webp") 0 0 / 900px 1500px; }
+.vigas { background: url("texturas/techo.webp") 0 0 / 900px 1500px; }
+.muro.izq, .duela.izq, .vigas.izq { background-position-x: 100%; }
 
-.piso {
-  background:
-    linear-gradient(rgba(0, 0, 0, .5), transparent 5%),
-    radial-gradient(ellipse 380px 200px at var(--centro) 150px, rgba(255, 214, 150, .42), transparent),
-    linear-gradient(rgba(20, 8, 3, .1), rgba(20, 8, 3, .5) 70%),
-    repeating-linear-gradient(90deg, #2a150b 0 2px, transparent 2px 75px),
-    repeating-linear-gradient(90deg, #6e4123 0 75px, #7b4a29 75px 150px, #653a1f 150px 225px, #744525 225px 300px);
-}
-
-.techo {
-  background:
-    linear-gradient(90deg, transparent calc(var(--centro) - 5px), #2b2b2b 0 calc(var(--centro) + 5px), transparent 0) 0 330px / 100% 0 no-repeat,
-    linear-gradient(rgba(60, 45, 20, .45), transparent 30%),
-    #d9cfba;
-}
-
-.luz {
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 46% 60% at 50% 42%, rgba(255, 226, 168, .46), rgba(255, 214, 150, .16) 60%, transparent);
-}
+.costado { background: url("texturas/costado.webp") 0 0 / 900px 880px; }
+.costado::before { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(10, 12, 8, .5), rgba(10, 12, 8, .22) 9%, rgba(10, 12, 8, .12)); }
+.costado.der::before { transform: scaleX(-1); }
 
 /* Las luces bajan cuando empieza una función */
-.apagon {
-  pointer-events: none; background: #04100d;
-  opacity: 0; transition: opacity 1.2s;
-}
-[data-estado="cerca"] .apagon { opacity: .78; }
-.piso, .techo { transition: opacity 1.2s; }
-[data-estado="cerca"] :is(.piso, .techo) { opacity: .22; }
+.muro, .piso, .techo, .costado, .nota, .cuadro, .etiqueta { transition: filter 1.2s, opacity 1.2s; }
+[data-estado="cerca"] :is(.muro, .piso, .techo, .costado, .cuadro:not(.vista)) { filter: brightness(.36) saturate(.9); }
+[data-estado="cerca"] .nota { opacity: .25; }
+[data-estado="cerca"] .etiqueta { opacity: 0; }
 
+/* El marco se estira al tamaño del cuadro; las esquinas miden 92 px en la textura */
 .cuadro {
-  display: block; position: absolute;
-  border: 30px solid;
-  box-shadow:
-    0 0 0 2px rgba(0, 0, 0, .55),
-    0 34px 46px 4px rgba(0, 0, 0, .5),
-    0 8px 14px rgba(0, 0, 0, .4);
+  display: block; padding: 0;
+  border: 46px solid transparent; border-image: none 92 / 46px stretch;
+  box-shadow: 0 3px 4px rgba(8, 10, 6, .55), 5px 16px 22px rgba(8, 10, 6, .50), 10px 34px 60px rgba(8, 10, 6, .38);
 }
-.cuadro::before {            /* filo interior del marco */
-  content: ""; position: absolute; inset: -9px; pointer-events: none;
-  border: 5px solid; border-color: inherit; filter: brightness(1.12);
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, .35), inset 0 0 0 4px rgba(0, 0, 0, .45);
-}
-.marco-dorado { border-color: #e6bd6a #b98a38 #94692a #cf9f4b; }
-.marco-nogal { border-color: #7d5130 #573520 #432716 #6a4226; }
-.marco-negro { border-color: #3a3a3d #1f1f22 #131316 #2c2c2f; }
-.marco-bronce { border-color: #a57b56 #75522f #573a22 #8c6642; }
-.marco-claro { border-color: #e4d3b2 #bda983 #a08c69 #d1be99; }
+.cuadro::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 5px 8px rgba(0, 0, 0, .5), inset 3px 0 5px rgba(0, 0, 0, .28); }
+.lienzo { display: block; width: 100%; height: 100%; background: #000; }
+.crudo { background: linear-gradient(rgba(255, 238, 205, .12), rgba(20, 18, 10, .22)), url("texturas/lienzo.webp") 0 0 / 256px; }
 
-.cuadro canvas { display: block; width: 100%; height: 100%; background: #000; }
-
-.lienzo-vacio {
-  width: 100%; height: 100%;
-  background:
-    radial-gradient(ellipse at 50% 30%, rgba(255, 246, 224, .5), transparent 75%),
-    repeating-linear-gradient(90deg, rgba(110, 90, 60, .16) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(rgba(110, 90, 60, .16) 0 1px, transparent 1px 3px),
-    #d3c7ae;
-  box-shadow: inset 0 10px 18px rgba(50, 35, 10, .4);
-}
-
-.lampara {
-  border-radius: 7px; pointer-events: none;
-  background: linear-gradient(#fbe3a6, #b98a38 45%, #7d5a20);
-  box-shadow: 0 5px 14px 3px rgba(255, 226, 160, .55);
-}
-
-.tocar {
+.ver {
   position: absolute; left: 50%; top: 50%;
   width: 104px; height: 104px; margin: -52px;
-  border-radius: 50%;
-  background: var(--marfil); color: var(--rojo);
-  display: grid; place-items: center;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .6);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .6));
   transition: transform .25s, opacity .4s;
 }
-.tocar svg { width: 44px; height: 44px; margin-left: 8px; fill: currentColor; }
-.cuadro:hover .tocar { transform: scale(1.08); }
-.vista .tocar, [data-estado="cerca"] .tocar { opacity: 0; }
+.cuadro:hover .ver { transform: scale(1.08); }
+.vista .ver, [data-estado="cerca"] .ver { opacity: 0; }
 
-.placa {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; line-height: 1.2; color: #2b1d08;
-  background: linear-gradient(160deg, #efd08a, #c2943f 55%, #dcb364);
-  box-shadow: 0 3px 6px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 245, 210, .6);
+.etiqueta { display: flex; flex-direction: column; justify-content: center; text-align: center; line-height: 1.15; }
+.etiqueta strong { font-size: 25px; font-weight: 600; }
+.etiqueta span { font-size: 15px; }
+
+/* Hojas recortadas con tijera y pegadas con cinta */
+.nota { filter: drop-shadow(0 1px 1px rgba(8, 10, 6, .5)) drop-shadow(3px 7px 7px rgba(8, 10, 6, .42)); }
+.nota > div {
+  height: 100%; display: grid; place-content: center; text-align: center;
+  font-size: 29px; font-weight: 500; line-height: 1.1;
+  font-variation-settings: "BNCE" 40, "INFM" 100, "SPAC" 0;
+  background: linear-gradient(168deg, #f8f3e6, #ebe2cd);
+  clip-path: polygon(1% 2%, 34% 0, 70% 1.5%, 99% 0, 100% 45%, 98.5% 99%, 52% 98%, 20% 100%, 0 98.5%, 1.5% 50%);
 }
-.placa strong { font-size: 22px; font-weight: 400; }
-.placa span { font-size: 14px; }
-.placa { transition: opacity .5s; }
-[data-estado="cerca"] .placa { opacity: 0; }
-.placa.vacia { background: linear-gradient(160deg, #cdc3ab, #a89c81 55%, #bfb398); }
+.nota::before {
+  content: ""; position: absolute; z-index: 1; left: 50%; top: -11px; width: 62px; height: 22px; margin-left: -31px;
+  background: rgba(222, 203, 158, .78); transform: rotate(3deg);
+}
+.flecha-pared { width: 104px; height: 31px; margin: 5px auto 0; }
 
-.asiento { background: linear-gradient(#5a1420, #7c2030); border-radius: 6px; }
-.banca { pointer-events: none; }
+/* ---------- Las papitas ---------- */
+
+.papita, .manos { pointer-events: none; }
+.papita { --mira: 0; --arriba: 0px; }
+.papita .sombra { position: absolute; left: 4%; right: 4%; bottom: -4%; height: 15%; opacity: .8; }
+.papita.arriba .sombra { opacity: 0; }
+.salto { position: relative; height: 100%; }
+.salto, .manos svg { transition: transform .38s cubic-bezier(.3, 1.7, .5, 1); }
+.papita.arriba .salto, .manos.arriba svg { transform: translateY(-66px); }
+
+.papita .pierna.uno { transform-origin: 62px 152px; }
+.papita .pierna.dos { transform-origin: 98px 152px; }
+.papita .tronco { transform-origin: 80px 165px; }
+.papita .brote { transform-origin: 82px 30px; animation: mecer 3.2s ease-in-out infinite alternate; }
+.papita .lazo { animation: mecer 2.6s ease-in-out infinite alternate; }
+.papita .ojos { transform: translate(calc(var(--mira) * 5px), var(--arriba)); transition: transform .35s; }
+.papita .ojos > * { transform-box: fill-box; transform-origin: center; animation: parpadeo 4.6s infinite; }
+.papita.mono .ojos > * { animation-delay: -1.7s; }
+.papita .brazo.atras { transform-origin: 28px 112px; }
+.papita .brazo.frente { transform-origin: 133px 116px; }
+.da-derecha .brazo.frente, .da-izquierda .brazo.atras { visibility: hidden; }
+
+.camina .pierna.uno { animation: paso .3s ease-in-out infinite alternate; }
+.camina .pierna.dos { animation: paso .3s ease-in-out infinite alternate-reverse; }
+.camina .tronco { animation: andar .3s ease-in-out infinite alternate; }
+.papita.mono.camina :is(.pierna, .tronco) { animation-duration: .26s; }
+
+[data-estado="afuera"] .papita .brazo.frente { animation: saludo .45s ease-in-out infinite alternate; }
+
+.papita .corazon { opacity: 0; }
+.feliz svg { animation: brinco .42s cubic-bezier(.3, .7, .5, 1) 8 alternate; }
+.feliz.mono svg { animation-delay: .14s; }
+:is(.feliz, .saluda) .corazon { animation: subir 1.9s ease-out infinite; }
+.saluda .corazon { animation: subir 1s ease-out; }
+.feliz .c2 { animation-delay: .5s; }
+.feliz .c3 { animation-delay: 1s; }
+
+@keyframes paso { from { transform: rotate(-26deg); } to { transform: rotate(26deg); } }
+@keyframes andar { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-6px) rotate(3deg); } }
+@keyframes mecer { from { transform: rotate(-7deg); } to { transform: rotate(8deg); } }
+@keyframes saludo { from { transform: rotate(-95deg) scale(1.5); } to { transform: rotate(-135deg) scale(1.5); } }
+@keyframes brinco { from { transform: none; } to { transform: translateY(-26px); } }
+@keyframes parpadeo { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+@keyframes subir { 0% { opacity: 0; transform: translateY(22px); } 25%, 60% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
 
 /* ---------- Controles ---------- */
 
+.papel {
+  background: linear-gradient(170deg, #faf5e9, #eee5d1); color: var(--tinta);
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgba(8, 8, 6, .35), 0 5px 14px rgba(8, 8, 6, .34);
+}
+
 .invitacion, .barra {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(20px + env(safe-area-inset-bottom));
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 1;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   transition: opacity .5s, visibility .5s;
 }
 
 .invitacion {
-  width: max-content; max-width: calc(100vw - 32px);
-  font-size: 20px; text-align: center;
-  text-shadow: 0 1px 10px #000, 0 0 3px #000;
-  pointer-events: none;
+  width: max-content; max-width: calc(100vw - 32px); padding: 9px 24px;
+  font-size: 19px; font-weight: 500; text-align: center; pointer-events: none;
 }
 
 .barra { display: flex; align-items: center; gap: 12px; }
 
 .boton {
-  min-width: 48px; height: 48px; padding: 0 22px;
+  min-width: 52px; height: 52px; padding: 0 22px;
   display: grid; place-items: center;
-  font-size: 17px; white-space: nowrap;
-  background: #10241f; border: 1px solid var(--laton); border-radius: 4px;
-  transition: background .2s, opacity .3s;
+  font-size: 18px; font-weight: 600; white-space: nowrap;
+  transition: background .15s, transform .15s, opacity .3s;
 }
-.boton:hover { background: #1d3f36; }
-.boton:disabled { opacity: .35; cursor: default; background: #10241f; }
+.boton:hover { background: #fffdf6; }
+.boton:active { transform: translateY(2px); }
+.boton:disabled { opacity: .45; cursor: default; }
 .flecha { padding: 0; }
-.flecha svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
+.flecha svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.600; stroke-linecap: round; stroke-linejoin: round; }
 
-.plano {
-  display: flex; align-items: center; height: 48px; padding: 0 6px; list-style: none;
-  background: #10241f; border: 1px solid var(--laton); border-radius: 4px;
+.plano { position: relative; height: 52px; padding: 0 10px; }
+.plano ol { display: flex; height: 100%; padding: 0; list-style: none; }
+.plano button { display: grid; place-items: center; width: 36px; height: 46px; }
+.plano button::before { content: ""; width: 19px; height: 24px; border: 3px solid #c7b89b; background: #fffdf6; }
+.plano [aria-current="true"]::before { visibility: hidden; }
+.plano .con-obra::before { border-color: #b98a35; background: #1a1613; }
+.aqui {
+  position: absolute; left: 9px; top: 11px; width: 38px; height: 27px; z-index: 1; pointer-events: none;
+  transition: transform .8s cubic-bezier(.4, 0, .3, 1);
 }
-.plano button { display: grid; place-items: center; width: 34px; height: 46px; }
-.plano button::before {
-  content: ""; width: 16px; height: 20px; border: 2px solid #8d9d8f;
-  transition: background .3s, border-color .3s, transform .3s;
-}
-.plano .con-obra::before { border-color: var(--laton); }
-.plano [aria-current="true"]::before { background: var(--laton); border-color: var(--laton); transform: scale(1.15); }
+.aqui svg { width: 100%; height: 100%; }
 
 body:not([data-estado="afuera"]) .invitacion,
 body:not([data-estado="paseo"]) .paseo,
 body:not([data-estado="cerca"]) .funcion { opacity: 0; visibility: hidden; }
 
 @media (max-width: 400px) {
-  .barra { gap: 8px; }
-  .plano button { width: 30px; }
+  .barra { gap: 7px; }
+  .funcion .boton { font-size: 16px; padding: 0 15px; }
+  .plano { padding: 0 6px; }
+  .plano button { width: 33px; }
+  .aqui { left: 3.5px; }
+}
+
+/* Celular acostado: botones más chicos para no tapar el piso */
+@media (max-height: 480px) {
+  .invitacion, .barra { zoom: .72; bottom: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { transition-duration: .01s !important; transition-delay: 0s !important; }
+  *, *::before, *::after { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
+  .feliz .corazon { opacity: 1; }
 }

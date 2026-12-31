@@ -1,7 +1,8 @@
 /*
- * Galería: arma la escena 3D (puerta y sala), mueve la cámara y reproduce
- * las obras. Los cuadros se definen en obras.js; aquí no hay que tocar nada
- * para agregar uno.
+ * Galería: arma la escena 3D (calle y sala), mueve la cámara y a las papitas, y
+ * reproduce las obras. Los cuadros se definen en obras.js, las papitas y las
+ * notas se dibujan en dibujo.js, y los materiales están en texturas/. Aquí no
+ * hay que tocar nada para agregar un cuadro.
  *
  * Coordenadas del mundo, en px: x a la derecha, y hacia abajo, z hacia el
  * visitante. La pared de los cuadros está en z = 0 y la puerta en z = PUERTA.
@@ -11,9 +12,10 @@
   const PASO = 900;          // distancia entre cuadros
   const ORILLA = 180;        // pared extra en los dos extremos de la sala
   const ALTURA = -72;        // centro de los cuadros
-  const MARCO = 30;
+  const MARCO = 46;          // igual que en estilos.css (.cuadro) y crear_texturas.py
+  const RECADO = ["A compilation of", "all the emotions", "and feelings I've got", "for my little potato"];
 
-  const obras = window.OBRAS;
+  const obras = window.OBRAS, Dibujo = window.Dibujo;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
   const $ = (id) => document.getElementById(id);
   const mundo = $("mundo"), escena = $("escena");
@@ -31,164 +33,104 @@
   function pieza(padre, clase, { x = 0, y = 0, z = 0, w, h, giro = "" }, html = "", etiqueta = "div") {
     const el = document.createElement(etiqueta);
     el.className = `pieza ${clase}`;
-    const lugar = `translate3d(${x}px,${y}px,${z}px) ${giro}`;
-    el.style.cssText =
-      `width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h / 2}px;--lugar:${lugar}`;
+    el.style.cssText = `width:${w}px;height:${h}px;left:${-w / 2}px;top:${-h / 2}px;` +
+      `--lugar:translate3d(${x}px,${y}px,${z}px) ${giro}`;
     el.innerHTML = html;
     padre.append(el);
     return el;
   }
 
-  function grupo(padre) {
+  /** Una pieza hecha de una textura (ver crear_texturas.py). */
+  function foto(padre, nombre, lugar, clase = "") {
+    const el = pieza(padre, `foto ${clase}`, lugar, "", "img");
+    el.alt = "";
+    el.draggable = false;
+    el.src = `texturas/${nombre}.webp`;
+    return el;
+  }
+
+  function grupo(padre, clase = "") {
     const el = document.createElement("div");
-    el.className = "grupo";
+    el.className = `grupo ${clase}`;
     padre.append(el);
     return el;
   }
 
-  const comoFondo = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-  mundo.style.setProperty("--tapiz", comoFondo(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 120" fill="none" stroke="#2d5c4f" stroke-width="1.6">
-      <path d="M45 0C45 32 0 28 0 60s45 28 45 60M45 0c0 32 45 28 45 60s-45 28-45 60"/>
-      <path fill="#2a564a" stroke="none" d="M45 34c9 10 12 18 0 34-12-16-9-24 0-34zM45 74c-3-8-12-12-20-10 3 9 11 13 20 10zm0 0c3-8 12-12 20-10-3 9-11 13-20 10zM0-26c9 10 12 18 0 34-12-16-9-24 0-34zM90-26c9 10 12 18 0 34-12-16-9-24 0-34zM0 94c9 10 12 18 0 34-12-16-9-24 0-34zM90 94c9 10 12 18 0 34-12-16-9-24 0-34z"/>
-    </svg>`));
-  mundo.style.setProperty("--zocalo", comoFondo(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 52">
-      <path fill="#0f2621" d="M12 8h156v36H12z"/><path fill="#2b594d" d="M12 44h156V8l-4 4v28H16z"/>
-      <path fill="#1a3a32" d="M16 12h148v28H16z"/></svg>`));
+  const ACOSTADA = "rotateX(90deg)", FONDO = 40;       // la puerta está metida FONDO px en el muro
 
-  function tablero(x, y, w, h) {   // un entrepaño de la puerta
-    const a = x + w, b = y + h, i = 13;
-    return `<path fill="#5a0c17" d="M${x} ${y}H${a}V${b}H${x}z"/>
-      <path fill="#cf4552" d="M${a} ${y}V${b}H${x}l${i}-${i}H${a - i}V${y + i}z"/>
-      <path fill="url(#realce)" d="M${x + i} ${y + i}H${a - i}V${b - i}H${x + i}z"/>`;
+  const afuera = grupo(mundo, "afuera");
+  const fachada = grupo(afuera);
+  foto(fachada, "calle", { y: PISO, z: PUERTA + 350, w: 3600, h: 700, giro: ACOSTADA });
+  foto(fachada, "fachada", { y: -230, z: PUERTA, w: 3600, h: 1260 });
+  pieza(fachada, "canto sombreado", { x: -220, y: 70, z: PUERTA - FONDO / 2, w: FONDO, h: 660, giro: "rotateY(90deg)" });
+  pieza(fachada, "canto", { x: 220, y: 70, z: PUERTA - FONDO / 2, w: FONDO, h: 660, giro: "rotateY(90deg)" });
+  pieza(fachada, "canto sombreado", { y: -260, z: PUERTA - FONDO / 2, w: 440, h: FONDO, giro: ACOSTADA });
+  pieza(fachada, "canto", { y: PISO - 1, z: PUERTA - FONDO / 2, w: 440, h: FONDO, giro: ACOSTADA });
+  for (const [x, z, espejo] of [[-372, 74, ""], [600, 84, "scaleX(-1)"]]) {
+    pieza(fachada, "sombra", { x: x + 34, y: PISO - 1, z: PUERTA + z + 6, w: 250, h: 110, giro: ACOSTADA });
+    foto(fachada, "maceta", { x, y: PISO - 210, z: PUERTA + z, w: 380, h: 460, giro: espejo });
   }
-
-  function hoja(espejo) {
-    return `<svg viewBox="0 0 220 660" aria-hidden="true">
-      <defs>
-        <linearGradient id="realce" x2="1" y2="1"><stop stop-color="#bd2b3c"/><stop offset="1" stop-color="#8b1524"/></linearGradient>
-        <linearGradient id="hoja" y2="1" x2=".25"><stop stop-color="#b42637"/><stop offset="1" stop-color="#8a1625"/></linearGradient>
-        <linearGradient id="metal"><stop stop-color="#8c6323"/><stop offset=".45" stop-color="#ffe3a0"/><stop offset="1" stop-color="#a87830"/></linearGradient>
-      </defs>
-      <g ${espejo ? 'transform="matrix(-1 0 0 1 220 0)"' : ""}>
-        <path fill="url(#hoja)" d="M0 0h220v660H0z"/>
-        ${tablero(30, 32, 150, 170)}${tablero(30, 234, 150, 190)}${tablero(30, 456, 150, 104)}
-        <path fill="url(#metal)" d="M14 588h192v58H14z"/>
-        <path fill="#3f060e" d="M216 0h4v660h-4z"/>
-        <rect x="192" y="292" width="17" height="92" rx="3" fill="url(#metal)"/>
-        <circle cx="200" cy="322" r="15" fill="#5e4015"/><circle cx="200" cy="320" r="14" fill="url(#metal)"/>
-        <path d="M198.500 354h4v12h-4z" fill="#3a2508"/>
-      </g></svg>`;
-  }
-
-  function farol(x) {
-    return `<g transform="translate(${x} -96)">
-      <circle r="300" fill="url(#halo)"/>
-      <path fill="none" stroke="#0a0d17" stroke-width="7" d="M0-78v-26M-22-104h44"/>
-      <path fill="#0a0d17" d="M-34-46 0-82l34 36zM-24 52h48l-8 16h-32z"/>
-      <path fill="url(#vidrio)" d="M-28-46h56L20 52h-40z"/>
-      <path fill="none" stroke="#0a0d17" stroke-width="5" d="M-28-46h56L20 52h-40zM0-46v98"/>
-    </g>`;
-  }
-
-  const fachada = `<svg viewBox="-1000 -900 2000 1300" aria-hidden="true">
-    <defs>
-      <pattern id="ladrillo" width="84" height="56" patternUnits="userSpaceOnUse">
-        <path fill="#141a2e" d="M0 0h84v56H0z"/>
-        <path fill="#232c4a" d="M2 2h80v24H2z"/><path fill="#1f2743" d="M0 30h40v24H0zM44 30h40v24H44z"/>
-      </pattern>
-      <radialGradient id="halo"><stop stop-color="#ffc56b" stop-opacity=".62"/><stop offset=".4" stop-color="#ffb152" stop-opacity=".2"/><stop offset="1" stop-color="#ffb152" stop-opacity="0"/></radialGradient>
-      <radialGradient id="noche" gradientUnits="userSpaceOnUse" cx="0" cy="-60" r="1000"><stop offset=".4" stop-color="#0b1020" stop-opacity="0"/><stop offset=".97" stop-color="#0b1020"/></radialGradient>
-      <linearGradient id="vidrio" y2="1" x2="0"><stop stop-color="#ffedb8"/><stop offset="1" stop-color="#f3a33f"/></linearGradient>
-      <radialGradient id="abanico" cx=".5" cy="1" r="1"><stop stop-color="#fff0c4"/><stop offset="1" stop-color="#eda347"/></radialGradient>
-      <linearGradient id="piedra"><stop stop-color="#8f897f"/><stop offset=".35" stop-color="#d8d0c0"/><stop offset="1" stop-color="#a39c90"/></linearGradient>
-    </defs>
-    <path fill="url(#ladrillo)" fill-rule="evenodd" d="M-1000-900h2000V400H-1000zM-220 400h440v-660h-440z"/>
-    <path fill="#c9c1b1" d="M-300-262a300 300 0 0 1 600 0h-80a220 220 0 0 0-440 0z"/>
-    <path fill="none" stroke="#8b857a" stroke-width="3" d="M-300-262a300 300 0 0 1 600 0M-262-262a262 262 0 0 1 524 0"/>
-    <path fill="#e3dbca" stroke="#8b857a" stroke-width="3" d="M-36-574h72l-14 104h-44z"/>
-    <path fill="url(#abanico)" d="M-220-262a220 220 0 0 1 440 0z"/>
-    <path fill="none" stroke="#efe7d6" stroke-width="9" d="M-90-262a90 90 0 0 1 180 0M-64-326-156-418M64-326 156-418M0-352v-130M-83-296-203-346M83-296 203-346"/>
-    <path fill="none" stroke="#efe7d6" stroke-width="14" d="M-213-262a213 213 0 0 1 426 0"/>
-    <path fill="#efe7d6" d="M-222-276h444v24h-444z"/><path fill="#9b9488" d="M-222-256h444v5h-444z"/>
-    <path fill="url(#piedra)" d="M-296-236h76v600h-76zM220-236h76v600h-76z"/>
-    <path fill="none" stroke="#8b857a" stroke-width="4" d="M-276-214v556M-258-214v556M-240-214v556M240-214v556M258-214v556M276-214v556"/>
-    <path fill="#d8d0c0" d="M-306-264h86v30h-86zM220-264h86v30h-86zM-306 356h86v44h-86zM220 356h86v44h-86z"/>
-    ${farol(-424)}${farol(424)}
-    <text x="0" y="-622" text-anchor="middle" font-size="84" letter-spacing="26" fill="#e8bd68" dx="13">GALERÍA</text>
-    <path fill="url(#noche)" fill-rule="evenodd" d="M-1000-900h2000V400H-1000zM-300 400h600v-662a300 300 0 0 0-600 0z"/>
-  </svg>`;
-
-  const afuera = grupo(mundo);
-  pieza(afuera, "calle", { y: PISO, z: PUERTA + 450, w: 2000, h: 900, giro: "rotateX(90deg)" });
-  pieza(afuera, "luz-calle", { y: PISO - 1, z: PUERTA + 300, w: 900, h: 600, giro: "rotateX(90deg)" });
-  pieza(afuera, "escalon", { y: PISO - 2, z: PUERTA + 45, w: 640, h: 90, giro: "rotateX(90deg)" });
-  pieza(afuera, "fachada", { y: -250, z: PUERTA, w: 2000, h: 1300 }, fachada);
-  for (const lado of [-1, 1]) {      // en pantallas anchas, más noche a los lados
-    pieza(afuera, "noche", { x: lado * 1995, y: -250, z: PUERTA + 1, w: 2000, h: 1300 });
-  }
-  pieza(afuera, "hoja izquierda", { x: -110, y: 70, z: PUERTA - 6, w: 220, h: 660 }, hoja(false));
-  pieza(afuera, "hoja derecha", { x: 110, y: 70, z: PUERTA - 6, w: 220, h: 660 }, hoja(true));
-  const puerta = pieza(afuera, "tocar-puerta", { y: 70, z: PUERTA + 4, w: 440, h: 660 }, "", "button");
-  puerta.setAttribute("aria-label", "Abrir la puerta y entrar a la galería");
-
-  const banca = `<svg viewBox="0 0 280 70" aria-hidden="true">
-    <path fill="#4a2c18" d="M10 11h260v14H10z"/><path fill="#2f1a0d" d="M24 25h16l-4 45h-8zM240 25h16l-4 45h-8z"/>
-    <path fill="#6d1b28" d="M0 0h280v12H0z"/></svg>`;
+  const hojaPuerta = pieza(afuera, "puerta", { y: 70, z: PUERTA - FONDO, w: 440, h: 660 },
+    `<img src="texturas/puerta.webp" alt="" draggable="false">${Dibujo.recado(RECADO)}`);
+  const puerta = pieza(fachada, "tocar-puerta", { y: 70, z: PUERTA + 4, w: 440, h: 660 }, "", "button");
+  puerta.setAttribute("aria-label", "Open the door and walk into the gallery");
 
   const salones = obras.map((obra, i) => {
-    const x = i * PASO;
-    const izq = i === 0 ? ORILLA : 0, der = i === obras.length - 1 ? ORILLA : 0;
-    const w = PASO + izq + der, cx = x + (der - izq) / 2;
+    const x = i * PASO, centroY = (PISO + TECHO) / 2, alturaSala = PISO - TECHO;
     const sala = grupo(mundo);
-    sala.style.setProperty("--centro", `${PASO / 2 + izq}px`);
 
-    // Los tramos se enciman 2 px para que no se note la unión
-    pieza(sala, "muro", { x: cx, y: (PISO + TECHO) / 2, w: w + 4, h: PISO - TECHO });
-    pieza(sala, "piso", { x: cx, y: PISO, z: PUERTA / 2, w: w + 4, h: PUERTA, giro: "rotateX(90deg)" });
-    pieza(sala, "techo", { x: cx, y: TECHO, z: PUERTA / 2, w: w + 4, h: PUERTA, giro: "rotateX(90deg)" });
-    if (izq) pieza(sala, "muro lateral", { x: x - PASO / 2 - ORILLA, y: (PISO + TECHO) / 2, z: 450, w: 900, h: PISO - TECHO, giro: "rotateY(90deg)" });
-    if (der) pieza(sala, "muro lateral", { x: x + PASO / 2 + ORILLA, y: (PISO + TECHO) / 2, z: 450, w: 900, h: PISO - TECHO, giro: "rotateY(-90deg)" });
-    const luz = pieza(sala, "luz", { x, y: ALTURA + 20, z: 2, w: PASO, h: 800 });
-    pieza(sala, "apagon", { x: cx, y: (PISO + TECHO) / 2, z: 5, w: w + 1, h: PISO - TECHO });
+    // Los tramos se enciman 1 px para que no se note la unión
+    foto(sala, "muro", { x, y: centroY, w: PASO + 2, h: alturaSala }, "muro");
+    foto(sala, "duela", { x, y: PISO, z: PUERTA / 2, w: PASO + 2, h: PUERTA, giro: ACOSTADA }, "piso");
+    foto(sala, "techo", { x, y: TECHO, z: PUERTA / 2, w: PASO + 2, h: PUERTA, giro: ACOSTADA }, "techo");
+    for (const lado of [i === 0 && -1, i === obras.length - 1 && 1]) {
+      if (!lado) continue;
+      const orilla = x + lado * (PASO + ORILLA) / 2, clase = lado < 0 ? "izq" : "der";
+      pieza(sala, `muro ${clase}`, { x: orilla, y: centroY, w: ORILLA + 2, h: alturaSala });
+      pieza(sala, `piso duela ${clase}`, { x: orilla, y: PISO, z: PUERTA / 2, w: ORILLA + 2, h: PUERTA, giro: ACOSTADA });
+      pieza(sala, `techo vigas ${clase}`, { x: orilla, y: TECHO, z: PUERTA / 2, w: ORILLA + 2, h: PUERTA, giro: ACOSTADA });
+      pieza(sala, `costado ${clase}`, { x: x + lado * (PASO / 2 + ORILLA), y: centroY, z: 450, w: 900, h: alturaSala, giro: `rotateY(${-90 * lado}deg)` });
+    }
 
     // Todos los cuadros caben en el mismo recuadro, cada uno con su proporción
     const escala = Math.min(440 / obra.ancho, 516 / obra.alto);
     const ancho = Math.round(obra.ancho * escala) + MARCO * 2;
     const alto = Math.round(obra.alto * escala) + MARCO * 2;
-    const cuadro = pieza(sala, `cuadro marco-${obra.marco}`, { x, y: ALTURA, z: 12, w: ancho, h: alto },
+    const y = ALTURA + 14, arriba = y - alto / 2;
+    const cuadro = pieza(sala, "cuadro", { x, y, z: 12, w: ancho, h: alto },
       obra.id
-        ? `<canvas width="${obra.ancho}" height="${obra.alto}"></canvas>
-           <span class="tocar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l16 9-16 9z"/></svg></span>`
-        : `<div class="lienzo-vacio"></div>`,
+        ? `<canvas class="lienzo" width="${obra.ancho}" height="${obra.alto}"></canvas><span class="ver">${Dibujo.botonVer()}</span>`
+        : `<div class="lienzo crudo"></div>`,
       obra.id ? "button" : "div");
-    if (obra.id) cuadro.setAttribute("aria-label", `Reproducir ${obra.titulo}`);
+    cuadro.style.borderImageSource = `url("texturas/marco-${obra.marco}.webp")`;
+    if (obra.id) cuadro.setAttribute("aria-label", `Play ${obra.titulo}`);
+    foto(sala, "lampara", { x, y: arriba - 16, z: 30, w: 200, h: 60 });
 
-    pieza(sala, "lampara", { x, y: ALTURA - alto / 2 - 20, z: 46, w: 150, h: 13 });
+    const [ew, eh] = obra.id ? [226, 70] : [142, 40];
+    const etiqueta = pieza(sala, "etiqueta papel", { w: ew, h: eh },
+      obra.id ? `<strong>${obra.titulo}</strong><span>${obra.ficha}</span>` : "<span>coming soon</span>");
+    const etiquetaY = y + alto / 2 + 22 + eh / 2;
 
-    pieza(sala, `placa ${obra.id ? "" : "vacia"}`,
-      { x, y: 268, z: 8, w: obra.id ? 230 : 170, h: obra.id ? 56 : 36 },
-      obra.id ? `<strong>${obra.titulo}</strong><span>${obra.ficha}</span>` : `<span>Próximamente</span>`);
-
-    if (i % 2 === 1 && i < obras.length - 1) {   // una banca cada dos cuadros
-      const bx = x + PASO / 2;
-      pieza(sala, "banca asiento", { x: bx, y: PISO - 70, z: 75, w: 280, h: 90, giro: "rotateX(90deg)" });
-      pieza(sala, "banca", { x: bx, y: PISO - 35, z: 120, w: 280, h: 70 }, banca);
+    if (i === 0) {
+      pieza(sala, "nota", { x: x + PASO / 2, y: -90, z: 4, w: 176, h: 128, giro: "rotate(-4deg)" },
+        `<div>more<br>this way<div class="flecha-pared">${Dibujo.flecha()}</div></div>`);
     }
-    return { x, sala, luz, cuadro, ancho, alto, obra, pintor: null, inicio: 0 };
+    if (i === obras.length - 1) pieza(sala, "nota", { x: x + 450, y: -90, z: 4, w: 196, h: 108, giro: "rotate(-3deg)" }, "<div>that's all<br>for now</div>");
+
+    return { x, sala, cuadro, etiqueta, etiquetaY, ancho, alto, obra, pintor: null, inicio: 0 };
   });
 
   const puntos = salones.map(({ obra }, i) => {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.className = obra.id ? "con-obra" : "";
-    b.setAttribute("aria-label", obra.id ? `Ir a ${obra.titulo}` : `Ir al lienzo vacío ${i + 1}`);
+    b.setAttribute("aria-label", obra.id ? `Go to ${obra.titulo}` : `Go to empty frame ${i + 1}`);
     b.addEventListener("click", () => caminarA(i));
     li.append(b);
     $("plano").append(li);
     return b;
   });
+  $("aqui").innerHTML = Dibujo.cabecitas();
 
   /* ---------- Cámara ---------- */
 
@@ -199,17 +141,18 @@
 
   const vistas = {
     afuera() {
-      const d = P * Math.max(1270 / H, (W < 700 ? 690 : 1000) / W);
-      return { x: 0, y: -85, z: PUERTA + d };
+      // El muro mide 3600: en pantallas muy anchas hay que acercarse más
+      const d = P * Math.min(Math.max(1390 / H, (W < 700 ? 610 : 1150) / W), 3500 / W);
+      return { x: 0, y: -50, z: PUERTA + d };
     },
     paseo(i = indice) {
-      const d = Math.min(P * Math.max(576 / (H * .56), 500 / (W * .82)), PUERTA - 200);
-      return { x: salones[i].x, y: ALTURA + 34 * d / P, z: d };
+      const d = Math.min(P * Math.max(600 / (H * .56), 510 / (W * .84)), PUERTA - 200);
+      return { x: salones[i].x, y: ALTURA + 38 * d / P, z: d };
     },
     cerca(i = indice) {
-      const { x, ancho, alto } = salones[i], barra = 92;
-      const d = P * Math.max(alto / (H - barra - 36), ancho / (W * .94));
-      return { x, y: ALTURA + (barra / 2 - 4) * d / P, z: d + 12 };
+      const { x, ancho, alto } = salones[i], barra = 106, lampara = 50;
+      const d = P * Math.max((alto + lampara) / (H - barra - 22), ancho / (W * .94));
+      return { x, y: ALTURA + 14 - lampara / 2 + (barra / 2 - 6) * d / P, z: d + 12 };
     },
   };
 
@@ -230,12 +173,118 @@
     mundo.style.transform =
       `translateZ(${P}px) rotateY(${camara.giro}deg) translate3d(${-camara.x}px,${-camara.y}px,${-camara.z}px)`;
     // Lo que queda atrás o lejos no se dibuja
-    afuera.classList.toggle("oculto", camara.z < PUERTA - 20);
-    const alcance = (W / 2) * (camara.z / P) + PASO * .75;
-    for (const s of salones) {
-      const lejos = Math.abs(s.x - camara.x);
-      s.sala.classList.toggle("oculto", lejos > alcance);
-      s.luz.style.opacity = Math.max(.3, 1 - lejos / PASO * .7).toFixed(3);
+    fachada.classList.toggle("oculto", camara.z < PUERTA - 50);
+    hojaPuerta.classList.toggle("oculto", camara.z < PUERTA - 470);
+    // Desde afuera, por la puerta solo se alcanzan a ver los dos primeros tramos
+    const alcance = camara.z > PUERTA + 400 ? PASO : (W / 2) * (camara.z / P) + PASO * .75;
+    for (const s of salones) s.sala.classList.toggle("oculto", Math.abs(s.x - camara.x) > alcance);
+  }
+
+  /* ---------- Las papitas: una guía y la otra va de su mano ---------- */
+
+  const SEPARACION = 116;          // entre las dos, de centro a centro
+
+  function crearPapita(cual, escala) {
+    const w = 128 * escala, h = 152 * escala;
+    const el = pieza(mundo, `papita ${cual}`, { w, h }, `<i class="sombra"></i><div class="salto">${Dibujo.papita(cual)}</div>`);
+    return { el, w, h, x: 0, z: 0, ruta: [], paso: 500 };
+  }
+  const gorra = crearPapita("gorra", 1.12);
+  const mono = crearPapita("mono", .94);
+  const manos = pieza(mundo, "manos", { w: 200, h: 100 }, Dibujo.manos());
+  const trazoManos = manos.querySelector("path");
+  let juntas = false;              // ¿ya van de la mano?
+  let lado = -1;                   // de qué lado de la gorra va el moño
+  let entre = -SEPARACION;         // distancia actual, para cambiar de lado sin saltos
+
+  const cajas = salones.filter((s) => s.obra.id).map((s) => ({ i: salones.indexOf(s), el: foto(s.sala, "caja", { w: 270, h: 70 }) }));
+  const angosta = () => W < 700;
+
+  /** Centro de la pareja junto al cuadro i. */
+  function lugarDePareja(i = indice) {
+    // Que quepan completas tanto en la sala como de cerca
+    const orilla = (W / 2) * (Math.min(vistas.paseo(i).z, vistas.cerca(i).z) - 60) / P - 124;
+    return { x: salones[i].x + Math.min(388, orilla), z: 60 };
+  }
+
+  /** Manda a una papita por una ruta; la promesa se cumple cuando llega. */
+  function mandar(papita, ruta, segundos) {
+    if (quieto.matches) ruta = ruta.slice(-1);
+    let largo = 0, antes = papita;
+    for (const p of ruta) { largo += Math.hypot(p.x - antes.x, p.z - antes.z); antes = p; }
+    papita.ruta = ruta;
+    papita.paso = quieto.matches ? 1e9 : Math.max(420, largo / segundos);
+    for (const p of [gorra, mono]) p.el.classList.remove("feliz");
+    despertar();
+    return new Promise((llego) => { papita.llego = llego; });
+  }
+
+  /** La de la gorra va adelante; la del moño queda atrás, de su mano. */
+  function mandarPareja(i, segundos, antes = []) {
+    const meta = lugarDePareja(i), rumbo = Math.sign(meta.x + lado * -SEPARACION / 2 - gorra.x);
+    if (Math.abs(meta.x - gorra.x) > SEPARACION) lado = -rumbo;
+    mandar(gorra, [...antes, { x: meta.x - lado * SEPARACION / 2, z: meta.z }], segundos);
+  }
+
+  function andar(p, dt) {
+    let resto = p.paso * dt / 1000;
+    while (p.ruta.length && resto > 0) {
+      const [meta] = p.ruta, dx = meta.x - p.x, dz = meta.z - p.z, falta = Math.hypot(dx, dz);
+      const k = falta <= resto ? 1 : resto / falta;
+      p.x += dx * k;
+      p.z += dz * k;
+      if (Math.abs(dx) > 4) p.el.style.setProperty("--mira", Math.sign(dx));
+      resto -= falta;
+      if (k === 1) p.ruta.shift();
+      if (!p.ruta.length) p.llego?.();
+    }
+  }
+
+  /** Devuelve true mientras alguna se siga moviendo. */
+  function andarPapitas(dt) {
+    andar(gorra, dt);
+    if (juntas) {
+      const meta = lado * SEPARACION, falta = meta - entre;
+      entre = quieto.matches || Math.abs(falta) < 1 ? meta : entre + falta * Math.min(1, dt / 130);
+      const antes = mono.x;
+      Object.assign(mono, { x: gorra.x + entre, z: gorra.z });
+      if (Math.abs(mono.x - antes) > .5) mono.el.style.setProperty("--mira", Math.sign(mono.x - antes));
+    } else andar(mono, dt);
+    ponerPapitas();
+    return gorra.ruta.length > 0 || mono.ruta.length > 0 || (juntas && entre !== lado * SEPARACION);
+  }
+
+  function ponerPapitas() {
+    const mirando = !gorra.ruta.length && (estado === "paseo" || estado === "cerca");
+    const subidas = mirando && !angosta() && !!salones[indice].obra.id;
+    for (const p of [gorra, mono]) {
+      const camina = p.ruta.length > 0 || (juntas && gorra.ruta.length > 0);
+      p.el.style.setProperty("--lugar", `translate3d(${p.x}px,${PISO + 5 - p.h / 2}px,${p.z + (p === gorra ? 1 : 0)}px)`);
+      p.el.classList.toggle("camina", camina);
+      p.el.classList.toggle("arriba", subidas);
+      // Cuando llegan, voltean a ver el cuadro
+      if (!camina) {
+        p.el.style.setProperty("--mira", mirando ? -1 : 0);
+        p.el.style.setProperty("--arriba", mirando ? "-4px" : "0px");
+      }
+    }
+
+    // Los brazos que se dan la mano se dibujan aparte, de hombro a hombro
+    const k = Math.max(-1, Math.min(1, entre / 70)), derecha = entre > 0;
+    gorra.el.classList.toggle("da-derecha", juntas && derecha);
+    gorra.el.classList.toggle("da-izquierda", juntas && !derecha);
+    mono.el.classList.toggle("da-derecha", juntas && !derecha);
+    mono.el.classList.toggle("da-izquierda", juntas && derecha);
+    manos.classList.toggle("oculto", !juntas);
+    manos.classList.toggle("arriba", subidas);
+    if (juntas) {
+      const medio = (gorra.x + mono.x) / 2, base = PISO + 5;
+      const a = [gorra.x + k * gorra.w * .325 - medio + 100, 100 - gorra.h * .395];
+      const b = [mono.x - k * mono.w * .325 - medio + 100, 100 - mono.h * .395];
+      const cuelga = Math.max(a[1], b[1]) + 13;
+      manos.style.setProperty("--lugar", `translate3d(${medio}px,${base - 50}px,${gorra.z + 2}px)`);
+      trazoManos.setAttribute("d", `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${((a[0] * 2 + b[0]) / 3).toFixed(1)} ${cuelga} ${((a[0] + b[0]) / 2).toFixed(1)} ${cuelga}` +
+        `Q${((a[0] + b[0] * 2) / 3).toFixed(1)} ${cuelga} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`);
     }
   }
 
@@ -243,8 +292,29 @@
     W = innerWidth; H = innerHeight;
     P = H * .9;
     escena.style.perspective = `${P}px`;
-    if (!viaje && estado !== "entrando") Object.assign(camara, vistas[estado]());
+    if (!viaje && estado !== "entrando") {
+      Object.assign(camara, vistas[estado]());
+      gorra.ruta = [];
+      if (estado === "afuera") Object.assign(gorra, { x: angosta() ? 205 : 340, z: PUERTA + 120 });
+      else {
+        const { x, z } = lugarDePareja();
+        Object.assign(gorra, { x: x - lado * SEPARACION / 2, z });
+        entre = lado * SEPARACION;
+        Object.assign(mono, { x: gorra.x + entre, z });
+      }
+    }
+    mono.el.classList.toggle("oculto", estado === "afuera");
+    for (const { i, el } of cajas) {
+      const { x, z } = lugarDePareja(i);
+      el.style.setProperty("--lugar", `translate3d(${x}px,${PISO - 33}px,${z - 6}px)`);
+      el.classList.toggle("oculto", angosta());
+    }
+    for (const { etiqueta, etiquetaY, x, obra } of salones) {
+      // En pantallas angostas la ficha se recorre para dejarles lugar
+      etiqueta.style.setProperty("--lugar", `translate3d(${x - (angosta() && obra.id ? 112 : 0)}px,${etiquetaY}px,14px)`);
+    }
     colocar();
+    ponerPapitas();
   }
 
   /* ---------- Reloj: solo corre mientras algo se mueve ---------- */
@@ -259,7 +329,7 @@
   }
 
   function latir(ahora) {
-    const dt = Math.min(ahora - ultimo, 60) || 16;
+    const dt = Math.min(ahora - ultimo, 250) || 16;
     ultimo = ahora;
 
     if (viaje) {
@@ -276,12 +346,17 @@
     const girando = Math.abs(camara.giro) > .01;
     if (!girando) camara.giro = 0;
     colocar();
+    const andando = andarPapitas(dt);
 
     const s = salones[indice];
     const enFuncion = estado === "cerca" && s.pintor && s.inicio;
-    if (enFuncion) s.pintor.cuadro((ahora - s.inicio) / 1000);
+    if (enFuncion) {
+      const segundos = (ahora - s.inicio) / 1000;
+      s.pintor.cuadro(segundos);
+      if (segundos > s.pintor.duracion) for (const p of [gorra, mono]) p.el.classList.add("feliz");
+    }
 
-    if (viaje || arrastre || girando || enFuncion) requestAnimationFrame(latir);
+    if (viaje || arrastre || girando || enFuncion || andando) requestAnimationFrame(latir);
     else despierto = false;
   }
 
@@ -289,10 +364,11 @@
 
   function anunciarLugar() {
     puntos.forEach((b, i) => b.setAttribute("aria-current", i === indice));
+    $("aqui").style.transform = `translateX(${indice * puntos[0].offsetWidth}px)`;
     $("anterior").disabled = indice === 0;
     $("siguiente").disabled = indice === salones.length - 1;
     const { obra } = salones[indice];
-    $("aviso").textContent = `Cuadro ${indice + 1} de ${salones.length}: ${obra.titulo || "lienzo vacío, próximamente"}`;
+    $("aviso").textContent = `Picture ${indice + 1} of ${salones.length}: ${obra.titulo || "empty frame, coming soon"}`;
   }
 
   function caminarA(i) {
@@ -300,8 +376,9 @@
     cambiarEstado("paseo");
     anunciarLugar();
     const destino = vistas.paseo();
-    const tramo = Math.abs(destino.x - camara.x) / PASO;
-    return viajar(destino, 700 + 450 * Math.sqrt(tramo));
+    const duracion = 700 + 450 * Math.sqrt(Math.abs(destino.x - camara.x) / PASO);
+    mandarPareja(indice, duracion / 1000 * 1.05);
+    return viajar(destino, duracion);
   }
 
   function alejarse() {
@@ -309,12 +386,28 @@
     salones[indice].cuadro.focus({ preventScroll: true });
   }
 
+  const esperar = (ms) => new Promise((r) => setTimeout(r, quieto.matches ? 0 : ms));
+
   async function entrar() {
     if (estado !== "afuera") return;
     cambiarEstado("entrando");
+    await Promise.all([salaLista, salones[0].lista]);
     afuera.classList.add("abierta");
-    if (!quieto.matches) await new Promise((r) => setTimeout(r, 1000));
-    await viajar(vistas.paseo(0), 3200);
+    // La del moño llega con el visitante; la de la gorra la recibe y entran juntas
+    Object.assign(mono, { x: -150, z: PUERTA + (camara.z - PUERTA) * .62 });
+    mono.el.classList.remove("oculto");
+    await Promise.all([
+      mandar(mono, [{ x: -SEPARACION / 2, z: PUERTA + 120 }], 1.100),
+      mandar(gorra, [{ x: SEPARACION / 2, z: PUERTA + 120 }], 1.100),
+    ]);
+    juntas = true;
+    ponerPapitas();
+    for (const p of [gorra, mono]) p.el.classList.add("saluda");
+    await esperar(750);
+    for (const p of [gorra, mono]) p.el.classList.remove("saluda");
+    mandarPareja(0, 2.900, [{ x: 58, z: PUERTA - 260 }]);
+    await esperar(350);
+    await viajar(vistas.paseo(0), 3300);
     cambiarEstado("paseo");
     anunciarLugar();
     salones[0].cuadro.focus?.({ preventScroll: true });
@@ -325,14 +418,17 @@
     await s.lista;
     if (!s.pintor) return;
     indice = i;
+    anunciarLugar();
     s.inicio = 0;
     s.pintor.limpiar();
     s.cuadro.classList.add("vista");
+    for (const p of [gorra, mono]) p.el.classList.remove("feliz");
     cambiarEstado("cerca");
-    $("aviso").textContent = `Reproduciendo ${s.obra.titulo}`;
+    $("aviso").textContent = `Playing ${s.obra.titulo}`;
+    mandarPareja(i, 1.300);            // por si estaban frente a otro cuadro
     const llego = await viajar(vistas.cerca(), 1500);
     if (!llego || estado !== "cerca") return;
-    $("repetir").focus({ preventScroll: true });
+    setTimeout(() => $("repetir").focus({ preventScroll: true }), 60);   // ya visible
     s.inicio = performance.now();
     despertar();
   }
@@ -346,18 +442,26 @@
         document.head.append(script);
       });
     }
-    s.pintor = window.GALERIA_OBRAS[s.obra.id](s.cuadro.querySelector("canvas").getContext("2d"));
+    s.pintor = window.GALERIA_OBRAS[s.obra.id](s.cuadro.querySelector(".lienzo").getContext("2d"));
     s.pintor.portada();
   }
+
+  // Primero se ve la calle; la sala se termina de cargar mientras leen el recado
+  const cargadas = (padre) => Promise.all([...padre.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
+  const salaLista = cargadas(afuera).then(() => {
+    document.body.classList.add("lista");
+    const marcos = salones.map(({ obra }) => Object.assign(new Image(), { src: `texturas/marco-${obra.marco}.webp` }).decode().catch(() => {}));
+    return Promise.all([...marcos, ...salones.slice(0, 2).map((s) => cargadas(s.sala))]);
+  });
 
   salones.forEach((s, i) => {
     if (!s.obra.id) {
       s.cuadro.addEventListener("click", () => estado === "paseo" && caminarA(i));
       return;
     }
-    s.lista = colgar(s).catch(() => {
-      s.cuadro.setAttribute("aria-label", `No se pudo cargar ${s.obra.titulo}`);
-      $("aviso").textContent = `No se pudo cargar ${s.obra.titulo}. Recarga la página para intentarlo de nuevo.`;
+    s.lista = salaLista.then(() => colgar(s)).catch(() => {
+      s.cuadro.setAttribute("aria-label", `${s.obra.titulo} could not be loaded`);
+      $("aviso").textContent = `${s.obra.titulo} could not be loaded. Reload the page to try again.`;
     });
     s.cuadro.addEventListener("click", () => estado === "paseo" && reproducir(i));
   });

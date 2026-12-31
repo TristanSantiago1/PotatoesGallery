@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Galería</title>
-  <meta name="description" content="Una galería para recorrer: cada cuadro es un código que se dibuja solo.">
-  <meta name="theme-color" content="#0b1020">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23a81f30' d='M6 32V14a10 10 0 0 1 20 0v18z'/><circle cx='21' cy='21' r='2' fill='%23e8b24a'/></svg>">
+  <title>Potatoes Gallery</title>
+  <meta name="description" content="A compilation of all the emotions and feelings I've got for my little potato.">
+  <meta name="theme-color" content="#cf9d5c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='8 12 144 160'><path fill='%23d9a662' stroke='%232d2438' stroke-width='9' d='M79 27C108 22 135 45 140 82C145 116 137 150 106 160C76 169 38 163 25 131C12 97 20 66 37 47C49 34 62 28 79 27Z'/><ellipse cx='62' cy='98' rx='9' ry='13' fill='%232d2438'/><ellipse cx='102' cy='97' rx='9' ry='13' fill='%232d2438'/><path fill='%23dc4b3e' stroke='%232d2438' stroke-width='8' stroke-linejoin='round' d='M22 70C18 34 50 18 82 18 118 18 142 34 140 66L150 78C120 62 60 62 22 70Z'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght,BNCE,INFM,SPAC@300..800,-100..100,0..100,0..100&display=swap">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body data-estado="afuera">
@@ -17,25 +17,29 @@
     <div class="mundo" id="mundo"></div>
   </main>
 
-  <p class="invitacion" id="invitacion">Toca la puerta para entrar</p>
+  <p class="invitacion papel">Tap the door to come in</p>
 
-  <nav class="barra paseo" aria-label="Recorrer la galería">
-    <button class="boton flecha" id="anterior" aria-label="Cuadro anterior">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  <nav class="barra paseo" aria-label="Walk through the gallery">
+    <button class="boton papel flecha" id="anterior" aria-label="Previous picture">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.500C14 11.500 9 12 4 12.200M10 5.500C7.500 8 6 10 3.800 12.200 6 14 8 16 10.400 18.600"/></svg>
     </button>
-    <ol class="plano" id="plano"></ol>
-    <button class="boton flecha" id="siguiente" aria-label="Cuadro siguiente">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    <div class="plano papel">
+      <span class="aqui" id="aqui"></span>
+      <ol id="plano"></ol>
+    </div>
+    <button class="boton papel flecha" id="siguiente" aria-label="Next picture">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.800C10 12.600 15 12 20 12.200M13.800 5.600C16 8 18 10 20.200 12.200 18 14.200 16 16 13.600 18.400"/></svg>
     </button>
   </nav>
 
   <div class="barra funcion">
-    <button class="boton" id="repetir">Repetir</button>
-    <button class="boton" id="alejarse">Volver a la sala</button>
+    <button class="boton papel" id="repetir">Play it again</button>
+    <button class="boton papel" id="alejarse">Back to the room</button>
   </div>
 
   <p class="solo-lector" id="aviso" aria-live="polite"></p>
 
+  <script src="dibujo.js"></script>
   <script src="obras.js"></script>
   <script src="galeria.js"></script>
 </body>
