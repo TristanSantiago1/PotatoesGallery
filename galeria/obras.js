@@ -1,3 +1,6 @@
+/* La playlist de Spotify que pone la tornamesa: lo que sigue de /playlist/ en su enlace. */
+window.MUSICA = { playlist: "3n15eBUmpxROG9Agoyf762" };
+
 /*
  * Lista de cuadros de la galería, en el orden en que cuelgan de la pared.
  *
@@ -14,7 +17,7 @@ window.OBRAS = [
   {
     id: "nochebuenas",
     titulo: "Poinsettias",
-    ficha: "Python + turtle, Dec 2026",
+    ficha: "Dec 2026",
     ancho: 1000,
     alto: 1315,
     marco: "dorado",

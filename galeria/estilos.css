@@ -82,8 +82,8 @@ button { font: inherit; font-variation-settings: inherit; color: inherit; backgr
 .costado.der::before { transform: scaleX(-1); }
 
 /* Las luces bajan cuando empieza una función */
-.muro, .piso, .techo, .costado, .nota, .cuadro, .etiqueta { transition: filter 1.2s, opacity 1.2s; }
-[data-estado="cerca"] :is(.muro, .piso, .techo, .costado, .cuadro:not(.vista)) { filter: brightness(.36) saturate(.9); }
+.muro, .piso, .techo, .costado, .nota, .cuadro, .etiqueta, .tocadiscos > * { transition: filter 1.2s, opacity 1.2s; }
+[data-estado="cerca"] :is(.muro, .piso, .techo, .costado, .cuadro:not(.vista), .tocadiscos > *) { filter: brightness(.36) saturate(.9); }
 [data-estado="cerca"] .nota { opacity: .25; }
 [data-estado="cerca"] .etiqueta { opacity: 0; }
 
@@ -124,6 +124,55 @@ button { font: inherit; font-variation-settings: inherit; color: inherit; backgr
   background: rgba(222, 203, 158, .78); transform: rotate(3deg);
 }
 .flecha-pared { width: 104px; height: 31px; margin: 5px auto 0; }
+
+/* ---------- La tornamesa ---------- */
+
+.lado { filter: brightness(.62); }
+.disco > * { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+/* Los reflejos del vinilo no giran con el disco */
+.disco i { background: conic-gradient(from 20deg, transparent, rgba(255, 240, 215, .30) 9%, transparent 19% 50%, rgba(255, 240, 215, .22) 60%, transparent 70%); -webkit-mask: radial-gradient(circle, transparent 36%, #000 37%); mask: radial-gradient(circle, transparent 36%, #000 37%); }
+.disco img { animation: girar 1.8s linear infinite paused; }
+.suena .disco img { animation-play-state: running; }
+.brazo img { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 20px 24px; filter: drop-shadow(3px 4px 2px rgba(0, 0, 0, .5)); transition: transform 1.1s cubic-bezier(.5, 0, .3, 1); }
+.puesta .brazo img { transform: rotate(39deg); }
+.tocar-musica { cursor: pointer; }
+.ponme {
+  display: none; place-items: center; pointer-events: none;
+  font-size: 21px; font-weight: 600; background: linear-gradient(170deg, #faf5e9, #eee5d1);
+  box-shadow: 0 2px 4px rgba(8, 8, 6, .5);
+}
+.al-frente .ponme { display: grid; }
+.puesta .ponme { visibility: hidden; }
+.flecha-pared.abajo { width: 56px; height: 17px; margin: 25px auto 14px; transform: rotate(84deg); }
+
+.suena .papita:not(.camina, .feliz) .tronco { animation: bailar .56s ease-in-out infinite alternate; }
+.suena .papita.mono:not(.camina, .feliz) .tronco { animation-direction: alternate-reverse; }
+
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes bailar { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-3px); } }
+
+.musica {
+  position: fixed; z-index: 2; right: 16px; top: calc(16px + env(safe-area-inset-top));
+  width: min(350px, calc(100vw - 24px)); padding: 8px 8px 6px;
+  opacity: 0; visibility: hidden; transform: translateY(-14px);
+  transition: opacity .35s, transform .35s, visibility .35s;
+}
+.musica.abierta { opacity: 1; visibility: visible; transform: none; }
+.reproductor { position: relative; display: grid; align-items: center; min-height: 80px; border-radius: 12px; overflow: hidden; background: #2a2622; }
+.reproductor p { position: absolute; inset: 0; display: grid; place-items: center; color: #e9dfca; font-size: 17px; }
+.reproductor iframe { position: relative; display: block; border: 0; }
+.pie { display: flex; justify-content: space-between; align-items: center; padding: 0 6px; }
+.pie > * { padding: 9px 4px 7px; font-size: 15px; font-weight: 500; color: inherit; text-decoration: none; }
+.pie > :hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 699px) {   /* durante la función, que no tape el cuadro */
+  [data-estado="cerca"] .musica { transform: translateY(-130%); }
+}
+@media (max-height: 479px), (max-width: 359px) {   /* el reproductor necesita unos 305px */
+  .musica { right: 4px; top: 4px; width: min(318px, calc(100vw - 8px)); padding: 4px 4px 2px; }
+}
+.sin-conexion { display: none; padding: 8px 10px 4px; font-size: 16px; }
+.sin-spotify .reproductor:not(:has(iframe)) { display: none; }
+.sin-spotify .sin-conexion { display: block; }
 
 /* ---------- Las papitas ---------- */
 
@@ -228,6 +277,7 @@ body:not([data-estado="cerca"]) .funcion { opacity: 0; visibility: hidden; }
 }
 
 /* Celular acostado: botones más chicos para no tapar el piso */
+@media (max-width: 359px) { .barra { zoom: .86; } }
 @media (max-height: 480px) {
   .invitacion, .barra { zoom: .72; bottom: 10px; }
 }

@@ -165,7 +165,7 @@ window.Dibujo = (function () {
 
   /** Lo escrito en la hoja que está pegada en la puerta (la hoja es parte de puerta.webp). */
   const recado = (renglones) => svg(0, 0, 440, 660, `<g transform="rotate(-2.500 210 290)">
-    <text class="recado" y="228" text-anchor="middle" font-size="25" fill="${TINTA}">${
+    <text class="recado" y="${294 - renglones.length * 16.500}" text-anchor="middle" font-size="25" fill="${TINTA}">${
       renglones.map((r, i) => `<tspan x="207" dy="${i ? 33 : 0}">${r}</tspan>`).join("")}</text>
     <path d="M207 362c-4-8-15-5-12 4 2 6 8 9 12 13 4-4 10-7 12-13 3-9-8-12-12-4z" fill="${COLOR.rojo}"/></g>`);
 

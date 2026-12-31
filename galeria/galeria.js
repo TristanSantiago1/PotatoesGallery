@@ -13,7 +13,7 @@
   const ORILLA = 180;        // pared extra en los dos extremos de la sala
   const ALTURA = -72;        // centro de los cuadros
   const MARCO = 46;          // igual que en estilos.css (.cuadro) y crear_texturas.py
-  const RECADO = ["A compilation of", "all the emotions", "and feelings I've got", "for my little potato"];
+  const RECADO = ["A compilation of", "all feelings I've got", "for my little potato"];
 
   const obras = window.OBRAS, Dibujo = window.Dibujo;
   const quieto = matchMedia("(prefers-reduced-motion: reduce)");
@@ -25,6 +25,8 @@
   function cambiarEstado(nuevo) {
     estado = nuevo;
     document.body.dataset.estado = nuevo;
+    // Desde la calle no se puede tocar nada de adentro
+    for (const s of salones) s.sala.inert = nuevo === "entrando";
   }
 
   /* ---------- Construcción ---------- */
@@ -78,6 +80,7 @@
   const salones = obras.map((obra, i) => {
     const x = i * PASO, centroY = (PISO + TECHO) / 2, alturaSala = PISO - TECHO;
     const sala = grupo(mundo);
+    sala.inert = true;
 
     // Los tramos se enciman 1 px para que no se note la unión
     foto(sala, "muro", { x, y: centroY, w: PASO + 2, h: alturaSala }, "muro");
@@ -120,6 +123,35 @@
     return { x, sala, cuadro, etiqueta, etiquetaY, ancho, alto, obra, pintor: null, inicio: 0 };
   });
 
+  /* ---------- La tornamesa ---------- */
+
+  // Se arma parada en el piso, con el frente hacia el visitante; medir() la acomoda
+  const tocadiscos = grupo(salones[0].sala, "tocadiscos");
+  pieza(tocadiscos, "sombra", { y: -1, z: 96, w: 390, h: 270, giro: ACOSTADA });
+  foto(tocadiscos, "nogal", { x: 150, y: -60, z: 90, w: 180, h: 80, giro: "rotateY(90deg)" }, "lado");
+  foto(tocadiscos, "nogal", { y: -100, z: 90, w: 300, h: 180, giro: ACOSTADA });
+  foto(tocadiscos, "mueble", { y: -50, z: 180, w: 300, h: 100 });
+  pieza(tocadiscos, "sombra", { x: 4, y: -101, z: 92, w: 292, h: 196, giro: ACOSTADA });
+  foto(tocadiscos, "tornamesa-frente", { x: 118, y: -113, z: 88, w: 160, h: 26, giro: "rotateY(90deg)" }, "lado");
+  foto(tocadiscos, "tornamesa", { y: -126, z: 88, w: 236, h: 160, giro: ACOSTADA });
+  foto(tocadiscos, "tornamesa-frente", { y: -113, z: 168, w: 236, h: 26 });
+  pieza(tocadiscos, "disco", { x: -30, y: -129, z: 88, w: 140, h: 140, giro: ACOSTADA }, `<img src="texturas/disco.webp" alt=""><i></i>`);
+  pieza(tocadiscos, "brazo", { x: 82, y: -137, z: 94, w: 40, h: 140, giro: ACOSTADA }, `<img src="texturas/brazo.webp" alt="">`);
+  pieza(tocadiscos, "ponme", { x: 82, y: -84, z: 181, w: 96, h: 34, giro: "rotate(-3deg)" }, "play me");
+  const botonMusica = pieza(tocadiscos, "tocar-musica", { y: -84, z: 184, w: 300, h: 176 }, "", "button");
+  botonMusica.setAttribute("aria-label", "Play music on the record player");
+  const invitaMusica = pieza(salones[0].sala, "nota", { x: -408, y: 14, z: 4, w: 172, h: 152, giro: "rotate(3deg)" },
+    `<div>put some<br>music on<div class="flecha-pared abajo">${Dibujo.flecha()}</div></div>`);
+
+  const musica = Musica((como) => {
+    const suena = como === "suena";
+    document.body.classList.toggle("suena", suena);
+    tocadiscos.classList.toggle("puesta", como !== "callada");
+    botonMusica.setAttribute("aria-label", suena ? "Pause the record player" : "Play music on the record player");
+    $("aviso").textContent = { poniendo: "Loading the music", suena: "Music playing", callada: "Music paused" }[como];
+  });
+  botonMusica.addEventListener("click", () => musica.tocar());
+
   const puntos = salones.map(({ obra }, i) => {
     const li = document.createElement("li");
     const b = document.createElement("button");
@@ -146,8 +178,18 @@
       return { x: 0, y: -50, z: PUERTA + d };
     },
     paseo(i = indice) {
-      const d = Math.min(P * Math.max(600 / (H * .56), 510 / (W * .84)), PUERTA - 200);
-      return { x: salones[i].x, y: ALTURA + 38 * d / P, z: d };
+      // En la primera sala también debe caber la tornamesa
+      const ancho = i === 0 && !vertical() ? 1190 : 607;
+      let d = P * Math.max(600 / (H * .56), ancho / W), sube = 38;
+      if (vertical()) {
+        // Aquí va al frente: se sube la vista, y si no basta se aleja, para que la
+        // barra de abajo no la tape. 208 es hasta dónde llega el mueble.
+        const piso = PISO - ALTURA, libre = H / 2 - 78;
+        sube = Math.min(Math.max((piso * P - libre * (d - 208)) / d, 38), 66);
+        d = Math.max(d, (piso * P + 208 * libre) / (libre + sube));
+      }
+      d = Math.min(d, PUERTA - 200);
+      return { x: salones[i].x, y: ALTURA + sube * d / P, z: d };
     },
     cerca(i = indice) {
       const { x, ancho, alto } = salones[i], barra = 106, lampara = 50;
@@ -199,6 +241,7 @@
 
   const cajas = salones.filter((s) => s.obra.id).map((s) => ({ i: salones.indexOf(s), el: foto(s.sala, "caja", { w: 270, h: 70 }) }));
   const angosta = () => W < 700;
+  const vertical = () => angosta() || W < H * .85;      // celulares y tabletas paradas
 
   /** Centro de la pareja junto al cuadro i. */
   function lugarDePareja(i = indice) {
@@ -256,7 +299,7 @@
 
   function ponerPapitas() {
     const mirando = !gorra.ruta.length && (estado === "paseo" || estado === "cerca");
-    const subidas = mirando && !angosta() && !!salones[indice].obra.id;
+    const subidas = mirando && !vertical() && !!salones[indice].obra.id;
     for (const p of [gorra, mono]) {
       const camina = p.ruta.length > 0 || (juntas && gorra.ruta.length > 0);
       p.el.style.setProperty("--lugar", `translate3d(${p.x}px,${PISO + 5 - p.h / 2}px,${p.z + (p === gorra ? 1 : 0)}px)`);
@@ -307,11 +350,14 @@
     for (const { i, el } of cajas) {
       const { x, z } = lugarDePareja(i);
       el.style.setProperty("--lugar", `translate3d(${x}px,${PISO - 33}px,${z - 6}px)`);
-      el.classList.toggle("oculto", angosta());
+      el.classList.toggle("oculto", vertical());
     }
+    tocadiscos.style.transform = vertical() ? "translate3d(-150px, 400px, 100px) scale3d(.6, .6, .6)" : "translate3d(-408px, 400px, 4px)";
+    tocadiscos.classList.toggle("al-frente", vertical());
+    invitaMusica.classList.toggle("oculto", vertical());
     for (const { etiqueta, etiquetaY, x, obra } of salones) {
       // En pantallas angostas la ficha se recorre para dejarles lugar
-      etiqueta.style.setProperty("--lugar", `translate3d(${x - (angosta() && obra.id ? 112 : 0)}px,${etiquetaY}px,14px)`);
+      etiqueta.style.setProperty("--lugar", `translate3d(${x - (vertical() && obra.id ? 112 : 0)}px,${etiquetaY}px,14px)`);
     }
     colocar();
     ponerPapitas();

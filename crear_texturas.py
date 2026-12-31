@@ -709,7 +709,136 @@ def caja():
     guardar("caja", revelar(luz, 1.05), todo, 86)
 
 
-TEXTURAS = {f.__name__: f for f in (fachada, calle, puerta, maceta, muro, costado, duela, techo, marcos, lienzo_crudo, lampara, caja)}
+def redondo(X, Y, w, h, r):
+    """Distancia al borde de un rectángulo de esquinas redondas; positiva adentro."""
+    qx, qy = np.abs(X - w / 2) - w / 2 + r, np.abs(Y - h / 2) - h / 2 + r
+    return r - np.hypot(np.clip(qx, 0, None), np.clip(qy, 0, None)) - np.clip(np.maximum(qx, qy), None, 0)
+
+
+def nogal(alto, ancho, semilla, s, anillo=9):
+    t, po = veta(alto, ancho, np.random.default_rng(semilla), anillo * s)
+    return madera(t * .85 + .05, po, "#8a5a3c", "#43261a"), .25 * t - .35 * po
+
+
+def tornamesa():
+    """La tornamesa vista desde arriba, su frente, el disco y el brazo, por separado
+    para que el disco gire y el brazo baje."""
+    s = 3
+    X, Y = lienzo(0, 0, 236, 160, s)
+    alto, ancho = X.shape
+    d = redondo(X, Y, 236, 160, 7)
+    c, rel = nogal(alto, ancho, 51, s)
+    luz = iluminar(c, (5 * suave(d, 3) + rel * .3) * s * .5, LAMPARA, C_LAMPARA * 1.1, C_SALA * 1.3, .05, 24, difusa=.3)
+
+    def disco_metal(cx, cy, r, altura, tinte, fuerza=1.0):
+        """Pieza torneada, con su sombra sobre la madera."""
+        nonlocal luz
+        cae = np.hypot(X - cx, Y - cy - altura * .7)
+        luz = luz * (1 - .62 * (1 - suave(cae - r + 1, altura * 1.3 + 1)))[..., None]
+        q = np.hypot(X - cx, Y - cy)
+        ang = np.arctan2(Y - cy, X - cx)
+        torneado = .55 + .45 * np.cos(2 * (ang + .9)) ** 2 + .5 * np.exp(-((q - r + 1.4) / 1.1) ** 2)
+        luz = mezcla(luz, color(tinte) * (torneado * fuerza)[..., None], rampa(r - q, .5))
+
+    # Plato con su orilla de puntos, y el tapete donde descansa el disco
+    disco_metal(88, 80, 76, 6, "#b9b6ae", .95)
+    q, ang = np.hypot(X - 88, Y - 80), np.arctan2(Y - 80, X - 88)
+    puntos = rampa(1.25 - np.hypot(q - 74, (np.mod(ang * 90 / np.pi, 1) - .5) * 74 * np.pi / 90), .5)
+    luz = luz * (1 - .8 * puntos)[..., None]
+    luz = mezcla(luz, color("#1b1a19") * 1.1, rampa(72 - q, .5))
+    # Base del brazo, botón, y control de velocidad
+    disco_metal(200, 40, 19, 5, "#a9a59c")
+    disco_metal(200, 40, 10, 6, "#d8d4ca", 1.1)
+    disco_metal(22, 142, 9, 3, "#c9c5bb")
+    ranura = dentro(X, Y, 219, 84, 222, 138)
+    luz = luz * (1 - .85 * rampa(ranura, .6))[..., None]
+    perilla = dentro(X, Y, 213, 104, 228, 112)
+    luz = mezcla(luz, color("#d5d1c6") * (.75 + .5 * rampa(112 - Y, 8))[..., None], rampa(perilla, .6))
+    foco = np.hypot(X - 41, Y - 146)
+    luz = luz + np.exp(-(foco / 2.2) ** 2)[..., None] * np.array([2.2, .5, .12])
+    guardar("tornamesa", revelar(luz, 1.1), rampa(d, .6), 86)
+
+    # Frente
+    X, Y = lienzo(0, 0, 236, 26, s)
+    c, rel = nogal(*X.shape, 52, s)
+    luz = iluminar(c, (4 * suave(dentro(X, Y, 0, 0, 236, 26), 2.5) + rel * .3) * s * .5, LAMPARA, C_LAMPARA, C_SALA * 1.2, .04, 24)
+    guardar("tornamesa-frente", revelar(luz * (1 - .35 * rampa(Y - 8, 20))[..., None], 1.05), calidad=84)
+
+    # Disco: surcos finos, separaciones entre canciones y etiqueta roja
+    X, Y = lienzo(-70, -70, 70, 70, s)
+    q, ang = np.hypot(X, Y), np.arctan2(Y, X)
+    surco = .5 + .5 * np.sin(q * 2 * np.pi / 1.15)
+    pausa = sum(np.exp(-((q - r) / .55) ** 2) for r in (34, 42.5, 49, 57.5, 64))
+    c = np.array([.016, .016, .018]) * (1 + .5 * surco - .5 * pausa)[..., None]
+    c = c + (.012 * np.exp(-((q - 69) / .8) ** 2))[..., None]
+    eti = rampa(25 - q, .5)
+    franja = rampa(5.5 - np.abs(Y - 9), .5)
+    ce = mezcla(color("#c23f31") * np.ones((*q.shape, 1)), color("#f0e6d0"), franja)
+    ce = mezcla(ce, color("#f0e6d0"), np.exp(-((q - 22) / .7) ** 2))
+    c = mezcla(c, ce * 1.1, eti)
+    c = c * (1 - .97 * rampa(1.9 - q, .5))[..., None]
+    guardar("disco", revelar(c, 1.1), rampa(70 - q, .6), 90)
+
+    # Brazo en descanso, apuntando hacia el frente; gira sobre (20, 24)
+    X, Y = lienzo(0, 0, 40, 140, s)
+    x = X - 20
+    tubo = np.minimum(2.1 - np.abs(x), np.minimum(Y - 8, 118 - Y))
+    pesa = np.minimum(7 - np.abs(x), np.minimum(Y - 1, 15 - Y))
+    pivote = 6.5 - np.hypot(x, Y - 24)
+    capsula = np.minimum(4.6 - np.abs(x + .12 * (Y - 112)), np.minimum(Y - 110, 130 - Y))
+    dedo = np.minimum(np.minimum(x - 2, 12 - x), 1.1 - np.abs(Y - 119))
+    brillo = lambda r: .42 + .95 * np.exp(-((x + r * .35) / (r * .45)) ** 2)
+    c = np.zeros((*X.shape, 3), np.float32)
+    a = np.zeros_like(X)
+    for m, tinte, r in ((tubo, "#cfccc4", 2.1), (dedo, "#b5b1a8", 9), (pesa, "#8f8b83", 7), (pivote, "#d9d6cd", 6.5), (capsula, "#2a2726", 4.6)):
+        k = rampa(m, .5)
+        c = mezcla(c, color(tinte) * brillo(r)[..., None] * 1.25, k)
+        a = np.maximum(a, k)
+    guardar("brazo", revelar(c, 1.1), a, 90)
+
+
+def mueble():
+    """Mueble bajo para la tornamesa, lleno de discos."""
+    s = 3
+    X, Y = lienzo(0, 0, 300, 100, s)
+    alto, ancho = X.shape
+    c, rel = nogal(alto, ancho, 61, s)
+    h = 8 * suave(dentro(X, Y, 0, 0, 300, 80), 2) + rel * .3
+    azar = np.random.default_rng(8)
+    lomos = ["#7a2d24", "#d9cdb2", "#23392f", "#1e2430", "#b98a3e", "#40302a", "#8f9a8c", "#ddd6c6", "#59222b", "#2f4a5c", "#c7643a", "#171615"]
+    for x0, x1 in ((9, 146), (154, 291)):
+        nicho = dentro(X, Y, x0, 9, x1, 72)
+        c = mezcla(c, color("#120b07"), rampa(nicho, .6))
+        h = np.where(nicho > 0, -14, h)
+        x = x0 + 2.0
+        while x < x1 - 5:
+            g = azar.uniform(2.0, 4.6)
+            if x > x1 - 30 and azar.random() < .30:      # algún hueco, como en cualquier colección
+                x += g * 1.5
+                continue
+            cima = 14 + azar.uniform(0, 3.5)
+            lomo = dentro(X, Y, x, cima, x + g - .35, 72)
+            tinte = color(lomos[azar.integers(len(lomos))]) * azar.uniform(.75, 1.1)
+            titulo = np.exp(-((X - x - g / 2) / (g * .22)) ** 2) * (Y > cima + 9) * (Y < cima + azar.uniform(20, 44)) * (np.sin(Y * 5 + x * 9) > -.3)
+            claro = color("#efe6d2") if tinte.mean() < .3 else color("#2b211b")
+            k = rampa(lomo, .35)
+            c = mezcla(c, mezcla(tinte * np.ones((*X.shape, 1)), claro, .55 * titulo), k)
+            h = np.where(lomo > 0, -4 + 1.2 * suave(lomo, 1.2), h)
+            x += g
+    luz = iluminar(c, h * s * .5, LAMPARA, C_LAMPARA * 1.05, C_SALA * 1.25, .03, 24, difusa=.25)
+    # Patas cortas
+    pata = np.maximum(dentro(X, Y, 16, 78, 27, 100), dentro(X, Y, 273, 78, 284, 100))
+    cuerpo = dentro(X, Y, 0, 0, 300, 80)
+    luz = np.where((cuerpo > 0)[..., None], luz, c * (.30 + .5 * rampa(Y - 80, 20))[..., None] * C_LAMPARA)
+    guardar("mueble", revelar(luz, 1.1), np.maximum(rampa(cuerpo, .5), rampa(pata, .5)), 86)
+
+    # La misma madera para la cubierta y los costados
+    X, Y = lienzo(0, 0, 300, 180, 2)
+    c, rel = nogal(*X.shape, 62, 2)
+    guardar("nogal", revelar(iluminar(c, rel * .25, LAMPARA, C_LAMPARA * 1.1, C_SALA * 1.3, .04, 24), 1.1), calidad=80)
+
+
+TEXTURAS = {f.__name__: f for f in (fachada, calle, puerta, maceta, muro, costado, duela, techo, marcos, lienzo_crudo, lampara, caja, tornamesa, mueble)}
 
 if __name__ == "__main__":
     pedidas = [a for a in sys.argv[1:] if a != "--borrador"] or list(TEXTURAS)

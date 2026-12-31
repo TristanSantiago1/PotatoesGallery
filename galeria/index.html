@@ -37,10 +37,20 @@
     <button class="boton papel" id="alejarse">Back to the room</button>
   </div>
 
+  <aside class="musica papel" id="musica" aria-label="Music player">
+    <div class="reproductor"><p>putting the record on…</p><div id="spotify"></div></div>
+    <p class="sin-conexion">The player could not be loaded here.</p>
+    <div class="pie">
+      <a id="en-spotify" target="_blank" rel="noopener">Open in Spotify</a>
+      <button id="quitar-musica">Stop the music</button>
+    </div>
+  </aside>
+
   <p class="solo-lector" id="aviso" aria-live="polite"></p>
 
   <script src="dibujo.js"></script>
   <script src="obras.js"></script>
+  <script src="musica.js"></script>
   <script src="galeria.js"></script>
 </body>
 </html>
