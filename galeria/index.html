@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Galería</title>
+  <meta name="description" content="Una galería para recorrer: cada cuadro es un código que se dibuja solo.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path fill='%23a81f30' d='M6 32V14a10 10 0 0 1 20 0v18z'/><circle cx='21' cy='21' r='2' fill='%23e8b24a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&display=swap">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-estado="afuera">
+  <main class="escena" id="escena">
+    <div class="mundo" id="mundo"></div>
+  </main>
+
+  <p class="invitacion" id="invitacion">Toca la puerta para entrar</p>
+
+  <nav class="barra paseo" aria-label="Recorrer la galería">
+    <button class="boton flecha" id="anterior" aria-label="Cuadro anterior">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <ol class="plano" id="plano"></ol>
+    <button class="boton flecha" id="siguiente" aria-label="Cuadro siguiente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </nav>
+
+  <div class="barra funcion">
+    <button class="boton" id="repetir">Repetir</button>
+    <button class="boton" id="alejarse">Volver a la sala</button>
+  </div>
+
+  <p class="solo-lector" id="aviso" aria-live="polite"></p>
+
+  <script src="obras.js"></script>
+  <script src="galeria.js"></script>
+</body>
+</html>
